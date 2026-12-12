@@ -1,0 +1,1225 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+  <title>Admin Control · CTF ENERGY</title>
+  <link rel="icon" type="image/png" href="/favicon.png" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <style>
+    :root {
+      --bg: #070712;
+      --bg-card: #10101f;
+      --bg-elevated: #16162a;
+      --border: rgba(255,255,255,0.08);
+      --text: #f0f0f8;
+      --text-muted: #8b8ba3;
+      --accent: #6c5ce7;
+      --accent-hover: #7f71f0;
+      --success: #00b894;
+      --danger: #e17055;
+      --warning: #fdcb6e;
+      --info: #74b9ff;
+      --radius: 12px;
+      --shadow: 0 8px 32px rgba(0,0,0,0.35);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.5;
+    }
+    a { color: var(--accent); text-decoration: none; }
+    button, input, select, textarea { font-family: inherit; }
+
+    /* Login */
+    #loginScreen {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      background: radial-gradient(ellipse at top, #1a1a3e 0%, var(--bg) 60%);
+    }
+    .login-card {
+      width: 100%;
+      max-width: 400px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 36px 28px;
+      box-shadow: var(--shadow);
+    }
+    .login-card .logo {
+      text-align: center;
+      margin-bottom: 24px;
+    }
+    .login-card .logo img { height: 48px; }
+    .login-card h1 {
+      font-size: 1.4rem;
+      text-align: center;
+      margin-bottom: 6px;
+    }
+    .login-card p.sub {
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 0.9rem;
+      margin-bottom: 24px;
+    }
+    .form-group { margin-bottom: 16px; }
+    .form-group label {
+      display: block;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+      font-weight: 500;
+    }
+    .form-input {
+      width: 100%;
+      padding: 12px 14px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      color: var(--text);
+      font-size: 0.95rem;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+    .form-input:focus { border-color: var(--accent); }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 12px 18px;
+      border: none;
+      border-radius: 10px;
+      font-weight: 600;
+      font-size: 0.95rem;
+      cursor: pointer;
+      transition: background 0.2s, transform 0.1s;
+    }
+    .btn:active { transform: scale(0.98); }
+    .btn-primary {
+      background: var(--accent);
+      color: #fff;
+      width: 100%;
+    }
+    .btn-primary:hover { background: var(--accent-hover); }
+    .btn-sm {
+      padding: 7px 12px;
+      font-size: 0.8rem;
+      border-radius: 8px;
+    }
+    .btn-success { background: var(--success); color: #fff; }
+    .btn-danger { background: var(--danger); color: #fff; }
+    .btn-warning { background: var(--warning); color: #1a1a1a; }
+    .btn-ghost {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+    }
+    .btn-ghost:hover { border-color: var(--accent); color: var(--text); }
+    .error-msg {
+      background: rgba(225,112,85,0.15);
+      color: var(--danger);
+      padding: 10px 12px;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      margin-bottom: 14px;
+      display: none;
+    }
+
+    /* App shell */
+    #app { display: none; min-height: 100vh; }
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: rgba(7,7,18,0.92);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .topbar .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 1.05rem;
+    }
+    .topbar .brand img { height: 32px; }
+    .topbar .badge {
+      background: linear-gradient(135deg, var(--accent), #a29bfe);
+      color: #fff;
+      font-size: 0.7rem;
+      padding: 3px 8px;
+      border-radius: 20px;
+      font-weight: 600;
+    }
+    .topbar-actions { display: flex; align-items: center; gap: 10px; }
+    .topbar-actions .admin-phone {
+      color: var(--text-muted);
+      font-size: 0.85rem;
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: 220px 1fr;
+      min-height: calc(100vh - 57px);
+    }
+    @media (max-width: 860px) {
+      .layout { grid-template-columns: 1fr; }
+      .sidebar { display: none; }
+      .sidebar.open { display: block; position: fixed; inset: 57px 0 0 0; z-index: 40; background: var(--bg); }
+    }
+
+    .sidebar {
+      background: var(--bg-card);
+      border-right: 1px solid var(--border);
+      padding: 16px 12px;
+    }
+    .nav-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 11px 14px;
+      border-radius: 10px;
+      color: var(--text-muted);
+      font-weight: 500;
+      font-size: 0.9rem;
+      cursor: pointer;
+      margin-bottom: 4px;
+      transition: all 0.15s;
+      border: none;
+      background: none;
+      width: 100%;
+      text-align: left;
+    }
+    .nav-item:hover { background: var(--bg-elevated); color: var(--text); }
+    .nav-item.active {
+      background: rgba(108,92,231,0.18);
+      color: #c4b5fd;
+    }
+    .nav-item i { width: 20px; text-align: center; }
+
+    .main { padding: 20px; overflow-x: hidden; }
+    .page-title {
+      font-size: 1.35rem;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+    .page-sub { color: var(--text-muted); font-size: 0.9rem; margin-bottom: 20px; }
+
+    /* Stats */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+    .stat-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+    }
+    .stat-card .label {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      margin-bottom: 6px;
+    }
+    .stat-card .value {
+      font-size: 1.4rem;
+      font-weight: 700;
+    }
+    .stat-card .value.green { color: var(--success); }
+    .stat-card .value.orange { color: var(--warning); }
+    .stat-card .value.purple { color: #a29bfe; }
+
+    /* Cards & tables */
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      margin-bottom: 18px;
+    }
+    .card h3 {
+      font-size: 1rem;
+      margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 14px;
+      align-items: center;
+    }
+    .toolbar .form-input { max-width: 220px; }
+    .table-wrap { overflow-x: auto; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+    }
+    th, td {
+      text-align: left;
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+    }
+    th {
+      color: var(--text-muted);
+      font-weight: 600;
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+    tr:hover td { background: rgba(255,255,255,0.02); }
+    .pill {
+      display: inline-block;
+      padding: 3px 9px;
+      border-radius: 20px;
+      font-size: 0.72rem;
+      font-weight: 600;
+    }
+    .pill-ok { background: rgba(0,184,148,0.15); color: var(--success); }
+    .pill-warn { background: rgba(253,203,110,0.15); color: var(--warning); }
+    .pill-danger { background: rgba(225,112,85,0.15); color: var(--danger); }
+    .pill-muted { background: rgba(255,255,255,0.06); color: var(--text-muted); }
+    .actions { display: flex; flex-wrap: wrap; gap: 6px; }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.65);
+      z-index: 100;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      width: 100%;
+      max-width: 420px;
+      padding: 24px;
+      box-shadow: var(--shadow);
+    }
+    .modal h3 { margin-bottom: 16px; font-size: 1.1rem; }
+    .modal .form-group { margin-bottom: 12px; }
+    .modal-actions {
+      display: flex;
+      gap: 10px;
+      margin-top: 18px;
+      justify-content: flex-end;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 12px 18px;
+      border-radius: 10px;
+      font-size: 0.9rem;
+      z-index: 200;
+      opacity: 0;
+      transform: translateY(12px);
+      transition: all 0.25s;
+      max-width: 320px;
+      box-shadow: var(--shadow);
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+    .toast.success { border-left: 3px solid var(--success); }
+    .toast.error { border-left: 3px solid var(--danger); }
+
+    .empty {
+      text-align: center;
+      padding: 40px 16px;
+      color: var(--text-muted);
+    }
+    .empty i { font-size: 2rem; margin-bottom: 10px; opacity: 0.5; }
+
+    .menu-btn {
+      display: none;
+      background: none;
+      border: 1px solid var(--border);
+      color: var(--text);
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      cursor: pointer;
+    }
+    @media (max-width: 860px) {
+      .menu-btn { display: inline-flex; align-items: center; justify-content: center; }
+    }
+  </style>
+</head>
+<body>
+  <!-- LOGIN -->
+  <div id="loginScreen">
+    <div class="login-card">
+      <div class="logo">
+        <img src="/logo-sm.png" alt="CTF ENERGY" onerror="this.style.display='none'" />
+      </div>
+      <h1><i class="fas fa-shield-alt"></i> Admin Control</h1>
+      <p class="sub">Sign in with your administrator account</p>
+      <div class="error-msg" id="loginError"></div>
+      <form id="loginForm" onsubmit="return doLogin(event)">
+        <div class="form-group">
+          <label>Admin Phone</label>
+          <input type="text" class="form-input" id="loginPhone" placeholder="e.g. 779019391" autocomplete="username" required />
+        </div>
+        <div class="form-group">
+          <label>Password</label>
+          <input type="password" class="form-input" id="loginPassword" placeholder="Enter password" autocomplete="current-password" required />
+        </div>
+        <button type="submit" class="btn btn-primary" id="loginBtn">
+          <i class="fas fa-sign-in-alt"></i> Sign In
+        </button>
+      </form>
+      <p style="text-align:center;margin-top:18px;font-size:0.8rem;color:var(--text-muted);">
+        <a href="/">← Back to main site</a>
+      </p>
+    </div>
+  </div>
+
+  <!-- APP -->
+  <div id="app">
+    <header class="topbar">
+      <div style="display:flex;align-items:center;gap:10px;">
+        <button class="menu-btn" onclick="document.querySelector('.sidebar').classList.toggle('open')" aria-label="Menu">
+          <i class="fas fa-bars"></i>
+        </button>
+        <div class="brand">
+          <img src="/logo-sm.png" alt="" onerror="this.style.display='none'" />
+          Admin Panel
+          <span class="badge">CONTROL</span>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <span class="admin-phone" id="adminPhoneLabel"></span>
+        <button class="btn btn-sm btn-ghost" onclick="logout()">
+          <i class="fas fa-sign-out-alt"></i> Logout
+        </button>
+      </div>
+    </header>
+
+    <div class="layout">
+      <aside class="sidebar" id="sidebar">
+        <button class="nav-item active" data-tab="dashboard" onclick="switchTab('dashboard')">
+          <i class="fas fa-chart-pie"></i> Dashboard
+        </button>
+        <button class="nav-item" data-tab="users" onclick="switchTab('users')">
+          <i class="fas fa-users"></i> Members
+        </button>
+        <button class="nav-item" data-tab="withdrawals" onclick="switchTab('withdrawals')">
+          <i class="fas fa-arrow-up"></i> Withdrawals
+        </button>
+        <button class="nav-item" data-tab="deposits" onclick="switchTab('deposits')">
+          <i class="fas fa-coins"></i> Deposits
+        </button>
+        <button class="nav-item" data-tab="rentals" onclick="switchTab('rentals')">
+          <i class="fas fa-motorcycle"></i> Rentals
+        </button>
+        <button class="nav-item" data-tab="products" onclick="switchTab('products')">
+          <i class="fas fa-box-open"></i> Products
+        </button>
+        <button class="nav-item" data-tab="transactions" onclick="switchTab('transactions')">
+          <i class="fas fa-list"></i> Transactions
+        </button>
+      </aside>
+
+      <main class="main">
+        <!-- DASHBOARD -->
+        <section id="tab-dashboard">
+          <h2 class="page-title">Dashboard</h2>
+          <p class="page-sub">Platform overview · data refreshes from server</p>
+          <div class="stats-grid" id="statsGrid">
+            <div class="stat-card"><div class="label">Total Members</div><div class="value purple" id="statUsers">—</div></div>
+            <div class="stat-card"><div class="label">Total Balances</div><div class="value" id="statBalance">—</div></div>
+            <div class="stat-card"><div class="label">Total Deposits</div><div class="value green" id="statDeposits">—</div></div>
+            <div class="stat-card"><div class="label">Pending Withdrawals</div><div class="value orange" id="statPendingWd">—</div></div>
+            <div class="stat-card"><div class="label">Active Rentals</div><div class="value" id="statRentals">—</div></div>
+            <div class="stat-card"><div class="label">Products</div><div class="value" id="statProducts">—</div></div>
+          </div>
+          <div class="card">
+            <h3><i class="fas fa-bolt"></i> Quick Actions</h3>
+            <div class="toolbar">
+              <button class="btn btn-sm btn-primary" onclick="refreshAll()"><i class="fas fa-sync"></i> Refresh Data</button>
+              <button class="btn btn-sm btn-ghost" onclick="switchTab('users')"><i class="fas fa-users"></i> Manage Members</button>
+              <button class="btn btn-sm btn-ghost" onclick="switchTab('withdrawals')"><i class="fas fa-check"></i> Review Withdrawals</button>
+            </div>
+          </div>
+        
+          <div class="card" id="superAdminCard" style="margin-top:16px;border:1px solid #0ea5e9;">
+            <h3><i class="fas fa-user-shield"></i> Super Admin – Promote & Rights</h3>
+            <p class="page-sub">Promote members to admin and edit their permissions (super admin only)</p>
+            <div class="toolbar" style="flex-wrap:wrap;gap:8px;">
+              <input type="text" class="form-input" id="promotePhone" placeholder="User phone to promote" style="max-width:180px;" />
+              <button class="btn btn-sm btn-primary" onclick="promoteAdmin()"><i class="fas fa-user-plus"></i> Promote to Admin</button>
+              <button class="btn btn-sm btn-ghost" onclick="demoteAdmin()"><i class="fas fa-user-minus"></i> Demote</button>
+              <button class="btn btn-sm btn-ghost" onclick="listAdmins()"><i class="fas fa-list"></i> List Admins</button>
+            </div>
+            <div id="adminsList" style="margin-top:12px;font-size:13px;"></div>
+          </div>
+</section>
+
+        <!-- USERS -->
+        <section id="tab-users" style="display:none;">
+          <h2 class="page-title">Registered Members</h2>
+          <p class="page-sub">View, search, edit balances, suspend, reset password, delete</p>
+          <div class="card">
+            <div class="toolbar">
+              <input type="text" class="form-input" id="userSearch" placeholder="Search phone, referral..." oninput="renderUsers()" />
+              <select class="form-input" id="userFilter" onchange="renderUsers()" style="max-width:140px;">
+                <option value="all">All</option>
+                <option value="active">Active</option>
+                <option value="suspended">Suspended</option>
+                <option value="hasBalance">Has balance</option>
+              </select>
+              <button class="btn btn-sm btn-ghost" onclick="loadUsers()"><i class="fas fa-sync"></i></button>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Phone</th>
+                    <th>Balance</th>
+                    <th>Deposits</th>
+                    <th>Rentals</th>
+                    <th>Status</th>
+                    <th>Joined</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="usersBody"></tbody>
+              </table>
+            </div>
+            <div class="empty" id="usersEmpty" style="display:none;">
+              <i class="fas fa-users"></i>
+              <p>No members found</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- WITHDRAWALS -->
+        <section id="tab-withdrawals" style="display:none;">
+          <h2 class="page-title">Withdrawals</h2>
+          <p class="page-sub">Approve or reject pending withdrawal requests</p>
+          <div class="card">
+            <div class="toolbar">
+              <select class="form-input" id="wdFilter" onchange="renderWithdrawals()" style="max-width:150px;">
+                <option value="pending">Pending</option>
+                <option value="all">All</option>
+                <option value="approved">Approved</option>
+                <option value="rejected">Rejected</option>
+              </select>
+              <button class="btn btn-sm btn-ghost" onclick="loadDump()"><i class="fas fa-sync"></i></button>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>User</th>
+                    <th>Amount</th>
+                    <th>Fee</th>
+                    <th>To Phone</th>
+                    <th>Network</th>
+                    <th>Date</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="wdBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- DEPOSITS -->
+        <section id="tab-deposits" style="display:none;">
+          <h2 class="page-title">Deposits</h2>
+          <p class="page-sub">Approve pending deposits · manual credit · full history (MarzPay auto-credit included)</p>
+          <div class="card">
+            <h3 style="margin-bottom:12px;font-size:0.95rem;"><i class="fas fa-hand-holding-usd"></i> Manual credit</h3>
+            <div class="toolbar">
+              <input type="text" class="form-input" id="manualDepPhone" placeholder="User phone" style="max-width:160px;" />
+              <input type="number" class="form-input" id="manualDepAmount" placeholder="Amount UGX" style="max-width:140px;" />
+              <button class="btn btn-sm btn-success" onclick="manualDeposit()"><i class="fas fa-check"></i> Credit balance</button>
+            </div>
+          </div>
+          <div class="card">
+            <div class="toolbar">
+              <input type="text" class="form-input" id="depSearch" placeholder="Search phone / ref..." oninput="renderDeposits()" />
+              <select class="form-input" id="depFilter" onchange="renderDeposits()" style="max-width:140px;">
+                <option value="pending">Pending</option>
+                <option value="all">All</option>
+                <option value="approved">Approved</option>
+                <option value="rejected">Rejected</option>
+              </select>
+              <button class="btn btn-sm btn-ghost" onclick="loadDump()"><i class="fas fa-sync"></i></button>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Phone</th>
+                    <th>Net Credit</th>
+                    <th>Amount</th>
+                    <th>Method</th>
+                    <th>Reference</th>
+                    <th>Date</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="depBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- RENTALS -->
+        <section id="tab-rentals" style="display:none;">
+          <h2 class="page-title">Active & Past Rentals</h2>
+          <p class="page-sub">All solar investment packages purchased by users</p>
+          <div class="card">
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>User</th>
+                    <th>Product</th>
+                    <th>Price</th>
+                    <th>Daily</th>
+                    <th>Status</th>
+                    <th>Started</th>
+                  </tr>
+                </thead>
+                <tbody id="rentalsBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- PRODUCTS -->
+        <section id="tab-products" style="display:none;">
+          <h2 class="page-title">Products</h2>
+          <p class="page-sub">Solar packages available for purchase</p>
+          <div class="card">
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>ID</th>
+                    <th>Name</th>
+                    <th>Price</th>
+                    <th>Daily Return</th>
+                    <th>Days</th>
+                    <th>Total Payout</th>
+                  </tr>
+                </thead>
+                <tbody id="productsBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- TRANSACTIONS -->
+        <section id="tab-transactions" style="display:none;">
+          <h2 class="page-title">All Transactions</h2>
+          <p class="page-sub">Recent platform activity</p>
+          <div class="card">
+            <div class="toolbar">
+              <input type="text" class="form-input" id="txnSearch" placeholder="Search phone / type..." oninput="renderTransactions()" />
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Date</th>
+                    <th>Phone</th>
+                    <th>Type</th>
+                    <th>Amount</th>
+                    <th>Status</th>
+                    <th>Description</th>
+                  </tr>
+                </thead>
+                <tbody id="txnBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- Modal -->
+  <div class="modal-backdrop" id="modal">
+    <div class="modal">
+      <h3 id="modalTitle">Action</h3>
+      <div id="modalBody"></div>
+      <div class="modal-actions">
+        <button class="btn btn-sm btn-ghost" onclick="closeModal()">Cancel</button>
+        <button class="btn btn-sm btn-primary" id="modalConfirm">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    let admin = null;
+    let DATA = {
+      users: [],
+      transactions: [],
+      rentals: [],
+      investments: [],
+      pendingWithdrawals: [],
+      withdrawHistory: [],
+      pendingDeposits: [],
+      depositHistory: [],
+      products: [],
+      messages: [],
+      supportMessages: [],
+      vipCodes: []
+    };
+
+    function toast(msg, type = 'success') {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.className = 'toast show ' + type;
+      setTimeout(() => el.classList.remove('show'), 3200);
+    }
+
+    function fmt(n) {
+      return Number(n || 0).toLocaleString();
+    }
+
+    function fmtDate(d) {
+      if (!d) return '—';
+      try {
+        return new Date(d).toLocaleString();
+      } catch (e) { return d; }
+    }
+
+    async function api(path, body) {
+      const payload = Object.assign({}, body || {}, {
+        adminPhone: admin && admin.phone,
+        adminPassword: admin && admin.password
+      });
+      const res = await fetch(path, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+      return res.json();
+    }
+
+    async function doLogin(e) {
+      e.preventDefault();
+      const phone = document.getElementById('loginPhone').value.trim();
+      const password = document.getElementById('loginPassword').value;
+      const err = document.getElementById('loginError');
+      err.style.display = 'none';
+      document.getElementById('loginBtn').disabled = true;
+      try {
+        const res = await fetch('/api/admin/login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ phone, password })
+        });
+        const data = await res.json();
+        if (!data.success) {
+          err.textContent = data.message || 'Login failed';
+          err.style.display = 'block';
+          document.getElementById('loginBtn').disabled = false;
+          return false;
+        }
+        admin = { phone, password, ...data.admin };
+        sessionStorage.setItem('adminSession', JSON.stringify({ phone, password }));
+        document.getElementById('loginScreen').style.display = 'none';
+        document.getElementById('app').style.display = 'block';
+        document.getElementById('adminPhoneLabel').textContent = phone;
+        await refreshAll();
+      } catch (ex) {
+        err.textContent = 'Network error. Is the server running?';
+        err.style.display = 'block';
+      }
+      document.getElementById('loginBtn').disabled = false;
+      return false;
+    }
+
+    function logout() {
+      admin = null;
+      sessionStorage.removeItem('adminSession');
+      document.getElementById('app').style.display = 'none';
+      document.getElementById('loginScreen').style.display = 'flex';
+    }
+
+    async function loadUsers() {
+      const data = await api('/api/admin/users');
+      if (data.success) {
+        DATA.users = data.users || [];
+        renderUsers();
+      } else {
+        toast(data.message || 'Failed to load users', 'error');
+      }
+    }
+
+    async function loadDump() {
+      const data = await api('/api/admin/dump');
+      if (data.success && data.data) {
+        DATA = Object.assign(DATA, data.data);
+        renderUsers();
+        renderWithdrawals();
+        renderDeposits();
+        renderRentals();
+        renderProducts();
+        renderTransactions();
+      }
+    }
+
+    async function loadStats() {
+      const data = await api('/api/admin/stats');
+      if (data.success && data.stats) {
+        const s = data.stats;
+        document.getElementById('statUsers').textContent = fmt(s.totalUsers);
+        document.getElementById('statBalance').textContent = 'UGX ' + fmt(s.totalBalance);
+        document.getElementById('statDeposits').textContent = 'UGX ' + fmt(s.totalDeposits);
+        document.getElementById('statPendingWd').textContent = fmt(s.pendingWithdrawals);
+        document.getElementById('statRentals').textContent = fmt(s.activeRentals);
+        document.getElementById('statProducts').textContent = fmt(s.products);
+      }
+    }
+
+    async function refreshAll() {
+      await Promise.all([loadStats(), loadUsers(), loadDump()]);
+      toast('Data refreshed');
+    }
+
+    function switchTab(tab) {
+      document.querySelectorAll('.nav-item').forEach(n => n.classList.toggle('active', n.dataset.tab === tab));
+      ['dashboard','users','withdrawals','deposits','rentals','products','transactions'].forEach(t => {
+        const el = document.getElementById('tab-' + t);
+        if (el) el.style.display = t === tab ? 'block' : 'none';
+      });
+      document.querySelector('.sidebar')?.classList.remove('open');
+      if (tab === 'users') renderUsers();
+      if (tab === 'withdrawals') renderWithdrawals();
+      if (tab === 'deposits') renderDeposits();
+      if (tab === 'rentals') renderRentals();
+      if (tab === 'products') renderProducts();
+      if (tab === 'transactions') renderTransactions();
+    }
+
+    function renderUsers() {
+      const q = (document.getElementById('userSearch')?.value || '').toLowerCase();
+      const filter = document.getElementById('userFilter')?.value || 'all';
+      let list = (DATA.users || []).filter(u => !u.isAdmin);
+      if (q) {
+        list = list.filter(u =>
+          (u.phone || '').includes(q) ||
+          (u.referralCode || '').toLowerCase().includes(q) ||
+          (u.referredBy || '').includes(q)
+        );
+      }
+      if (filter === 'active') list = list.filter(u => !u.suspended);
+      if (filter === 'suspended') list = list.filter(u => u.suspended);
+      if (filter === 'hasBalance') list = list.filter(u => (Number(u.balance) || 0) > 0);
+
+      const body = document.getElementById('usersBody');
+      const empty = document.getElementById('usersEmpty');
+      if (!list.length) {
+        body.innerHTML = '';
+        empty.style.display = 'block';
+        return;
+      }
+      empty.style.display = 'none';
+      body.innerHTML = list.map(u => `
+        <tr>
+          <td><strong>${esc(u.phone)}</strong></td>
+          <td>UGX ${fmt(u.balance)}</td>
+          <td>UGX ${fmt(u.totalDeposits)}</td>
+          <td>${u.activeRentals || 0}</td>
+          <td>${u.suspended ? '<span class="pill pill-danger">Suspended</span>' : '<span class="pill pill-ok">Active</span>'}</td>
+          <td>${fmtDate(u.registrationDate)}</td>
+          <td>
+            <div class="actions">
+              <button class="btn btn-sm btn-success" onclick="openAdjust('${esc(u.phone)}')" title="Adjust balance"><i class="fas fa-plus-minus"></i></button>
+              <button class="btn btn-sm btn-warning" onclick="openSetBalance('${esc(u.phone)}', ${Number(u.balance)||0})" title="Set balance"><i class="fas fa-edit"></i></button>
+              ${u.suspended
+                ? `<button class="btn btn-sm btn-success" onclick="doSuspend('${esc(u.phone)}', false)" title="Unsuspend"><i class="fas fa-unlock"></i></button>`
+                : `<button class="btn btn-sm btn-warning" onclick="doSuspend('${esc(u.phone)}', true)" title="Suspend"><i class="fas fa-ban"></i></button>`}
+              <button class="btn btn-sm btn-ghost" onclick="openResetPw('${esc(u.phone)}')" title="Reset password"><i class="fas fa-key"></i></button>
+              <button class="btn btn-sm btn-danger" onclick="doDelete('${esc(u.phone)}')" title="Delete"><i class="fas fa-trash"></i></button>
+            </div>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    function renderWithdrawals() {
+      const filter = document.getElementById('wdFilter')?.value || 'pending';
+      // Merge pending + full history so admin can monitor all transfers
+      const map = new Map();
+      const push = (w) => {
+        if (!w) return;
+        const key = w.id || (w.phone + '_' + w.amount + '_' + (w.date || w.requestedDate || ''));
+        const prev = map.get(key);
+        if (!prev) map.set(key, w);
+        else {
+          const rank = (s) => ({ approved: 3, completed: 3, rejected: 2, pending: 1 }[String(s||'').toLowerCase()] || 0);
+          map.set(key, rank(w.status) >= rank(prev.status) ? Object.assign({}, prev, w) : Object.assign({}, w, prev));
+        }
+      };
+      (DATA.pendingWithdrawals || []).forEach(push);
+      (DATA.withdrawHistory || []).forEach(push);
+      (DATA.transactions || []).filter(t => t && t.type === 'withdrawal').forEach(t => {
+        push({
+          id: t.withdrawalId || t.id,
+          phone: t.phone,
+          amount: t.amount,
+          fee: t.fee || 0,
+          withdrawPhone: t.withdrawPhone || '',
+          withdrawMethod: t.description || 'Withdrawal',
+          date: t.date,
+          status: t.status === 'completed' ? 'approved' : (t.status || 'pending')
+        });
+      });
+      let list = Array.from(map.values());
+      if (filter !== 'all') list = list.filter(w => (w.status || '') === filter);
+      list = [...list].sort((a, b) => new Date(b.date || b.requestedDate || 0) - new Date(a.date || a.requestedDate || 0));
+      const body = document.getElementById('wdBody');
+      body.innerHTML = list.map(w => `
+        <tr>
+          <td>${esc(w.phone)}</td>
+          <td>UGX ${fmt(w.amount)}</td>
+          <td>UGX ${fmt(w.fee)}</td>
+          <td>${esc(w.withdrawPhone || '—')}</td>
+          <td>${esc(w.withdrawMethod || w.withdrawNetwork || '—')}</td>
+          <td>${fmtDate(w.date)}</td>
+          <td><span class="pill ${w.status==='pending'?'pill-warn':w.status==='approved'?'pill-ok':'pill-danger'}">${esc(w.status)}</span></td>
+          <td>
+            ${w.status === 'pending' ? `
+              <div class="actions">
+                <button class="btn btn-sm btn-success" onclick="wdAction('${esc(w.id)}','approve')"><i class="fas fa-check"></i></button>
+                <button class="btn btn-sm btn-danger" onclick="wdAction('${esc(w.id)}','reject')"><i class="fas fa-times"></i></button>
+              </div>
+            ` : '—'}
+          </td>
+        </tr>
+      `).join('') || '<tr><td colspan="8" class="empty">No withdrawals</td></tr>';
+    }
+
+    function renderDeposits() {
+      const q = (document.getElementById('depSearch')?.value || '').toLowerCase();
+      const filter = document.getElementById('depFilter')?.value || 'pending';
+      let list = [];
+      const seen = new Set();
+      function pushDep(d) {
+        if (!d) return;
+        const key = d.id || d.reference || (d.phone + '_' + d.amount + '_' + (d.requestedDate || d.date || ''));
+        if (seen.has(key)) return;
+        seen.add(key);
+        list.push(d);
+      }
+      (DATA.pendingDeposits || []).forEach(pushDep);
+      (DATA.depositHistory || []).forEach(pushDep);
+      (DATA.transactions || []).filter(t => t.type === 'deposit').forEach(t => {
+        pushDep({
+          id: t.id,
+          phone: t.phone,
+          netCredit: t.amount,
+          amount: t.amount,
+          method: t.method || 'MarzPay',
+          reference: t.reference,
+          approvedDate: t.date,
+          status: t.status === 'completed' ? 'approved' : (t.status || 'pending')
+        });
+      });
+      if (filter !== 'all') {
+        list = list.filter(d => {
+          const st = (d.status || 'pending').toLowerCase();
+          if (filter === 'pending') return st === 'pending';
+          if (filter === 'approved') return st === 'approved' || st === 'completed';
+          if (filter === 'rejected') return st === 'rejected' || st === 'failed';
+          return true;
+        });
+      }
+      if (q) {
+        list = list.filter(d =>
+          (d.phone || d.userPhone || '').includes(q) ||
+          (d.reference || '').toLowerCase().includes(q)
+        );
+      }
+      list = [...list].sort((a, b) => new Date(b.approvedDate || b.requestedDate || b.date || 0) - new Date(a.approvedDate || a.requestedDate || a.date || 0));
+      document.getElementById('depBody').innerHTML = list.slice(0, 200).map(d => {
+        const st = (d.status || 'pending').toLowerCase();
+        const isPending = st === 'pending';
+        const pill = st === 'approved' || st === 'completed' ? 'pill-ok' : isPending ? 'pill-warn' : 'pill-danger';
+        const phone = d.phone || d.userPhone || d.senderPhone || '—';
+        const id = d.id || d.reference || '';
+        return `
+        <tr>
+          <td>${esc(phone)}</td>
+          <td>UGX ${fmt(d.netCredit != null ? d.netCredit : d.amount)}</td>
+          <td>UGX ${fmt(d.amount)}</td>
+          <td>${esc(d.method || '—')}</td>
+          <td style="font-size:0.75rem;max-width:140px;overflow:hidden;text-overflow:ellipsis;">${esc(d.reference || '—')}</td>
+          <td>${fmtDate(d.approvedDate || d.requestedDate || d.date)}</td>
+          <td><span class="pill ${pill}">${esc(d.status || 'pending')}</span></td>
+          <td>
+            ${isPending && id ? `
+              <div class="actions">
+                <button class="btn btn-sm btn-success" onclick="depAction('${esc(id)}','approve')"><i class="fas fa-check"></i></button>
+                <button class="btn btn-sm btn-danger" onclick="depAction('${esc(id)}','reject')"><i class="fas fa-times"></i></button>
+              </div>
+            ` : '—'}
+          </td>
+        </tr>`;
+      }).join('') || '<tr><td colspan="8" class="empty">No deposits</td></tr>';
+    }
+
+    async function depAction(id, decision) {
+      if (!confirm(decision === 'approve' ? 'Approve this deposit and credit the user?' : 'Reject this deposit?')) return;
+      const res = await api('/api/admin/deposit-action', { id, decision });
+      if (res.success) {
+        toast(decision === 'approve' ? ('Approved · credited UGX ' + fmt(res.credited || 0)) : 'Deposit rejected');
+        await loadDump();
+        await loadStats();
+        renderDeposits();
+      } else toast(res.message || 'Failed', 'error');
+    }
+
+    async function manualDeposit() {
+      const phone = (document.getElementById('manualDepPhone')?.value || '').trim();
+      const amount = parseFloat(document.getElementById('manualDepAmount')?.value);
+      if (!phone || !amount || amount < 1) return toast('Enter phone and amount', 'error');
+      if (!confirm('Credit UGX ' + fmt(amount) + ' to ' + phone + '?')) return;
+      const res = await api('/api/admin/manual-deposit', { phone, amount });
+      if (res.success) {
+        toast('Credited UGX ' + fmt(res.credited) + ' · balance ' + fmt(res.balance));
+        document.getElementById('manualDepPhone').value = '';
+        document.getElementById('manualDepAmount').value = '';
+        await refreshAll();
+        renderDeposits();
+      } else toast(res.message || 'Failed', 'error');
+    }
+
+    function renderRentals() {
+      const list = [...(DATA.rentals || [])].sort((a, b) => new Date(b.startDate || b.date || 0) - new Date(a.startDate || a.date || 0));
+      document.getElementById('rentalsBody').innerHTML = list.map(r => `
+        <tr>
+          <td>${esc(r.phone)}</td>
+          <td>${esc(r.productName || r.name || r.bikeName || '—')}</td>
+          <td>UGX ${fmt(r.price || r.amount)}</td>
+          <td>UGX ${fmt(r.dailyReturn || r.daily)}</td>
+          <td><span class="pill ${r.status==='active'?'pill-ok':'pill-muted'}">${esc(r.status || '—')}</span></td>
+          <td>${fmtDate(r.startDate || r.date)}</td>
+        </tr>
+      `).join('') || '<tr><td colspan="6" class="empty">No rentals</td></tr>';
+    }
+
+    function renderProducts() {
+      const list = DATA.products || [];
+      document.getElementById('productsBody').innerHTML = list.map(p => `
+        <tr>
+          <td>${p.id}</td>
+          <td>${esc(p.name)}</td>
+          <td>UGX ${fmt(p.price)}</td>
+          <td>UGX ${fmt(p.dailyReturn)}</td>
+          <td>${p.days || '—'}</td>
+          <td>UGX ${fmt(p.totalPayout)}</td>
+        </tr>
+      `).join('') || '<tr><td colspan="6" class="empty">No products</td></tr>';
+    }
+
+    function renderTransactions() {
+      const q = (document.getElementById('txnSearch')?.value || '').toLowerCase();
+      let list = [...(DATA.transactions || [])].sort((a, b) => new Date(b.date || 0) - new Date(a.date || 0));
+      if (q) {
+        list = list.filter(t =>
+          (t.phone || '').includes(q) ||
+          (t.type || '').toLowerCase().includes(q) ||
+          (t.description || '').toLowerCase().includes(q)
+        );
+      }
+      document.getElementById('txnBody').innerHTML = list.slice(0, 300).map(t => `
+        <tr>
+          <td>${fmtDate(t.date)}</td>
+          <td>${esc(t.phone)}</td>
+          <td>${esc(t.type)}</td>
+          <td>UGX ${fmt(t.amount)}</td>
+          <td><span class="pill ${t.status==='completed'||t.status==='approved'?'pill-ok':t.status==='pending'?'pill-warn':'pill-muted'}">${esc(t.status)}</span></td>
+          <td style="max-width:220px;overflow:hidden;text-overflow:ellipsis;">${esc(t.description || '')}</td>
+        </tr>
+      `).join('') || '<tr><td colspan="6" class="empty">No transactions</td></tr>';
+    }
+
+    function esc(s) {
+      return String(s ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+    }
+
+    // ---- Modal helpers ----
+    let modalCallback = null;
+    function openModal(title, html, onConfirm) {
+      document.getElementById('modalTitle').textContent = title;
+      document.getElementById('modalBody').innerHTML = html;
+      modalCallback = onConfirm;
+      document.getElementById('modalConfirm').onclick = async () => {
+        if (modalCallback) await modalCallback();
+      };
+      document.getElementById('modal').classList.add('open');
+    }
+    function closeModal() {
+      document.getElementById('modal').classList.remove('open');
+      modalCallback = null;
+    }
+
+    function openAdjust(phone) {
+      openModal('Adjust Balance — ' + phone, `
+        <div class="form-group">
+          <label>Amount (positive = credit, negative = debit)</label>
+          <input type="number" class="form-input" id="mAmount" placeholder="e.g. 5000 or -2000" />
+        </div>
+      `, async () => {
+        const amount = parseFloat(document.getElementById('mAmount').value);
+        if (!amount) return toast('Enter a non-zero amount', 'error');
+        const res = await api('/api/admin/adjust-balance', { phone, amount });
+        if (res.success) {
+          toast('Balance updated: UGX ' + fmt(res.balance));
+          closeModal();
+          await refreshAll();
+        } else toast(res.message || 'Failed', 'error');
+      });
+    }
+
+    function openSetBalance(phone, current) {
+      openModal('Set Balance — ' + phone, `
+        <div class="form-group">
+          <label>New balance (UGX)</label>
+          <input type="number" class="form-input" id="mBalance" value="${current}" min="0" />
+        </div>
+      `, async () => {
+        const balance = parseFloat(document.getElementById('mBalance').value);
+        if (isNaN(balance) || balance < 0) return toast('Invalid balance', 'error');
+        const res = await api('/api/admin/set-balance', { phone, balance });
+        if (res.success) {
+          toast('Balance set to UGX ' + fmt(res.balance));
+          closeModal();
+          await refreshAll();
+        } else toast(res.message || 'Failed', 'error');
+      });
+    }
+
+    function openResetPw(phone) {
+      openModal('Reset Password — ' + phone, `
+        <div class="form-group">
+          <label>New password</label>
+          <input type="text" class="form-input" id="mPw" value="123456" />
+        </div>
+      `, async () => {
+        const newPassword = document.getElementById('mPw').value;
+        if (!newPassword) return toast('Password required', 'error');
+        const res = await api('/api/admin/reset-password', { phone, newPassword });
+        if (res.success) {
+          toast('Password reset');
+          closeModal();
+        } else toast(res.message || 'Failed', 'error');
+      });
+    }
+
+    async function doSuspend(phone, suspend) {
+      if (!confirm((suspend ? 'Suspend' : 'Unsuspend') + ' user ' + phone + '?')) return;
+      const res = await api('/api/admin/' + (suspend ? 'suspend' : 'unsuspend'), {
+        phone,
+        reason: suspend ? 'Suspended by admin' : ''
+      });
+      if (res.success) {
+        toast(suspend ? 'User suspended' : 'User unsuspended');
+        await refreshAll();
+      } else toast(res.message || 'Failed', 'error');
+    }
+
+    async function doDelete(phone) {
+      if (!confirm('Permanently delete user ' + phone + '? This cannot be undone.')) return;
+      const res = await api('/api/admin/delete-user', { phone });
+      if (res.success) {
+        toast('User deleted');
+        await refreshAll();
+      } else toast(res.message || 'Failed', 'error');
+    }
+
+    async function wdAction(id, decision) {
+      if (!confirm(decision === 'approve' ? 'Approve this withdrawal?' : 'Reject and refund this withdrawal?')) return;
+      const res = await api('/api/admin/withdrawal-action', { id, decision });
+      if (res.success) {
+        toast('Withdrawal ' + decision + 'd');
+        await loadDump();
+        await loadStats();
+        renderWithdrawals();
+      } else toast(res.message || 'Failed', 'error');
+    }
+
+    // Session restore
+    (function init() {
+      try {
+        const raw = sessionStorage.getItem('adminSession');
+        if (raw) {
+          const s = JSON.parse(raw);
+          if (s.phone && s.password) {
+            admin = s;
+            document.getElementById('loginScreen').style.display = 'none';
+            document.getElementById('app').style.display = 'block';
+            document.getElementById('adminPhoneLabel').textContent = s.phone;
+            refreshAll();
+          }
+        }
+      } catch (e) {}
+    })();
+  
+    async function promoteAdmin() {
+      const phone = document.getElementById('promotePhone').value.trim();
+      if (!phone) return alert('Enter phone');
+      const r = await api('/api/admin/promote-admin', { phone, role: 'admin', permissions: ['users','withdrawals','deposits','messages'] });
+      alert(r.success ? 'Promoted ' + phone : (r.message || 'Failed'));
+      if (r.success) listAdmins();
+    }
+    async function demoteAdmin() {
+      const phone = document.getElementById('promotePhone').value.trim();
+      if (!phone) return alert('Enter phone');
+      const r = await api('/api/admin/demote-admin', { phone });
+      alert(r.success ? 'Demoted ' + phone : (r.message || 'Failed'));
+      if (r.success) listAdmins();
+    }
+    async function listAdmins() {
+      const r = await api('/api/admin/list-admins', {});
+      const el = document.getElementById('adminsList');
+      if (!r.success) { el.innerHTML = '<span style="color:red">'+(r.message||'Error')+'</span>'; return; }
+      el.innerHTML = (r.admins||[]).map(a => `<div style="padding:6px 0;border-bottom:1px solid #eee;">${a.phone} · ${a.role||'admin'} ${a.isSuperAdmin?'(SUPER)':''} · perms: ${(a.permissions||[]).join(', ')||'—'}</div>`).join('') || 'No admins';
+    }
+
+</script>
+</body>
+</html>

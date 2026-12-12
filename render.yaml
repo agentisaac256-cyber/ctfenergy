@@ -1,0 +1,14 @@
+services:
+  - type: web
+    name: ctf-energy
+    runtime: node
+    plan: free
+    buildCommand: npm install
+    startCommand: node server.js
+    envVars:
+      - key: NODE_VERSION
+        value: "20"
+      - key: MARZ_API_KEY
+        sync: false
+      - key: MARZ_API_SECRET
+        sync: false

@@ -1,0 +1,23 @@
+{
+  "name": "ctf-energy",
+  "version": "2.1.0",
+  "description": "CTF ENERGY - Solar Energy Power Investment Platform",
+  "main": "server.js",
+  "scripts": {
+    "build": "node -e \"console.log('CTF ENERGY build OK - using server.js')\"",
+    "start": "node server.js",
+    "dev": "node server.js"
+  },
+  "keywords": [
+    "solar",
+    "energy",
+    "investment",
+    "pwa"
+  ],
+  "author": "CTF ENERGY",
+  "license": "MIT",
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "dependencies": {}
+}
